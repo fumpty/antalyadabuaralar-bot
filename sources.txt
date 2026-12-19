@@ -2,6 +2,7 @@
 # Bot bu sayfalardaki schema.org etkinlik verisini okur; veri yoksa sayfadaki etkinlik linklerini açıp onlara bakar.
 # Yeni kaynak eklemek için satır eklemen yeterli (ör. bir mekânın kendi etkinlik sayfası).
 https://www.songkick.com/metro-areas/32419-turkey-antalya
-https://www.bandsintown.com/c/antalya-turkey
-https://biletino.com/tr/
 https://iticket.com.tr/en/events
+# Denendi, çalışmıyor:
+# https://www.bandsintown.com/c/antalya-turkey   (403, botlara kapalı)
+# https://biletino.com/tr/                       (robots.txt izin vermiyor)
