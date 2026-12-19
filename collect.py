@@ -132,7 +132,7 @@ def clean(t):
 
 
 def key(r):
-    return r["date"] + "|" + re.sub(r"[^a-z0-9çğıöşü]", "", r["title"].lower())
+    return r["date"] + "|" + re.sub(r"[^a-z0-9çğıöşü]", "", clean(r["title"]).lower())
 
 
 def main(dry):
