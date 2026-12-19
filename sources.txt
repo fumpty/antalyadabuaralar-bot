@@ -9,3 +9,8 @@ https://iticket.com.tr/en/events
 
 # Denendi, botlara kapalı (403 veya robots.txt):
 # bandsintown.com, biletino.com, antalya.platinumlist.net, bubilet.com.tr
+
+# Antalya etkinlik rehberi ve bilet kategori sayfaları - deneniyor
+https://antalyacityguide.com/etkinlik/
+https://www.biletmio.com/tr/Antalya/category/Tiyatro
+https://www.biletmio.com/tr/Antalya/category/Stand-Up
