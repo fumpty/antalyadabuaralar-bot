@@ -19,6 +19,8 @@ jobs:
           mkdir -p fonts
           curl -sSfL -o fonts/ArchivoBlack-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/archivoblack/ArchivoBlack-Regular.ttf
           curl -sSfL -o fonts/Inter.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf"
+      - name: Etkinlikleri topla
+        run: python collect.py || echo "Toplama hatası, mevcut listeyle devam"
       - name: Görselleri üret
         run: python bot.py render
       - name: Görselleri yayına al
