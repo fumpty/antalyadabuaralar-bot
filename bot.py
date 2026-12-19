@@ -13,7 +13,7 @@ Ortam değişkenleri (GitHub Secrets):
 İsteğe bağlı:
   GRAPH_BASE       varsayılan https://graph.facebook.com/v21.0
   DAYS_AHEAD       kaç gün sonrasına kadar etkinlikler paylaşılsın (varsayılan 14)
-  MAX_PER_RUN      tek çalışmada en fazla kaç post (varsayılan 2)
+  MAX_PER_RUN      tek çalışmada en fazla kaç post (varsayılan 3)
 """
 import csv, json, os, re, sys, time, datetime as dt, urllib.request, urllib.parse
 from pathlib import Path
@@ -32,7 +32,7 @@ GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", 
 TAGS = {"Yılbaşı": "#yılbaşı #yılbaşı2027 #antalyayılbaşı",
         "Konser": "#antalyakonser #konser", "Tiyatro": "#antalyatiyatro #tiyatro",
         "Festival": "#antalyafestival #festival", "Fuar": "#antalyafuar #anfaş",
-        "Stand-up": "#antalyastandup #standup"}
+        "Stand-up": "#antalyastandup #standup", "Çocuk": "#antalyaçocuketkinlikleri #çocuktiyatrosu"}
 
 
 def font(name, size, bold=False):
@@ -69,7 +69,7 @@ def due(rows):
         if not r.get("posted") and t <= d <= t + dt.timedelta(days=ahead):
             out.append((d, i))
     out.sort()
-    return [i for _, i in out[: int(os.getenv("MAX_PER_RUN", "2"))]]
+    return [i for _, i in out[: int(os.getenv("MAX_PER_RUN", "3"))]]
 
 
 def wrap(draw, text, f, width):
