@@ -1,0 +1,7 @@
+# Etkinlik kaynakları: her satıra bir sayfa adresi. # ile başlayan satırlar atlanır.
+# Bot bu sayfalardaki schema.org etkinlik verisini okur; veri yoksa sayfadaki etkinlik linklerini açıp onlara bakar.
+# Yeni kaynak eklemek için satır eklemen yeterli (ör. bir mekânın kendi etkinlik sayfası).
+https://www.songkick.com/metro-areas/32419-turkey-antalya
+https://www.bandsintown.com/c/antalya-turkey
+https://biletino.com/tr/
+https://iticket.com.tr/en/events
