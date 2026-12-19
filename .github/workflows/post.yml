@@ -1,0 +1,43 @@
+name: Instagram otomatik paylaşım
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Fontları indir
+        run: |
+          mkdir -p fonts
+          curl -sSfL -o fonts/ArchivoBlack-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/archivoblack/ArchivoBlack-Regular.ttf
+          curl -sSfL -o fonts/Inter.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf"
+      - name: Görselleri üret
+        run: python bot.py render
+      - name: Görselleri yayına al
+        run: |
+          git config user.name "antalyadabuaralar-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add posts pending.json || true
+          git commit -m "Yeni post görselleri" || echo "Yeni görsel yok"
+          git push
+          sleep 20
+      - name: Instagram'a paylaş
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/posts
+        run: python bot.py publish
+      - name: Paylaşılanları işaretle
+        if: always()
+        run: |
+          git add -A
+          git commit -m "Paylaşım kaydı" || echo "Değişiklik yok"
+          git push
