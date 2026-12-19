@@ -15,7 +15,7 @@ Ortam değişkenleri (GitHub Secrets):
   DAYS_AHEAD       kaç gün sonrasına kadar etkinlikler paylaşılsın (varsayılan 14)
   MAX_PER_RUN      tek çalışmada en fazla kaç post (varsayılan 2)
 """
-import csv, json, os, sys, time, datetime as dt, urllib.request, urllib.parse
+import csv, json, os, re, sys, time, datetime as dt, urllib.request, urllib.parse
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -84,6 +84,18 @@ def wrap(draw, text, f, width):
     return lines + ([cur] if cur else [])
 
 
+def clean(t):
+    return re.sub(r"\s+@\s+.*$", "", t).strip()
+
+
+def fit(d, t, f, w):
+    if d.textlength(t, font=f) <= w:
+        return t
+    while t and d.textlength(t + "…", font=f) > w:
+        t = t[:-1]
+    return t.rstrip(" ,-") + "…"
+
+
 def render(r, path):
     W, H, P = 1080, 1350, 80
     im = Image.new("RGB", (W, H), TEAL)
@@ -102,23 +114,24 @@ def render(r, path):
     size, y = 120, P + 370
     while size > 60:
         tf = font("ArchivoBlack-Regular.ttf", size)
-        lines = wrap(d, r["title"].replace(" · ", " & "), tf, W - 2 * P)
-        if len(lines) <= 4:
+        lines = wrap(d, clean(r["title"]).replace(" · ", " & "), tf, W - 2 * P)
+        if len(lines) <= 3:
             break
         size -= 8
     for ln in lines:
         d.text((P, y), ln, font=tf, fill=WHITE)
         y += int(size * 1.05)
     # mekan kartı
-    y = max(y + 50, 900)
+    y = min(max(y + 50, 900), H - P - 230 - 70)
     d.rounded_rectangle((P, y, W - P, y + 230), 32, fill=WHITE)
     sub = font("Inter.ttf", 40, True)
     small = font("Inter.ttf", 32)
     when = GUNLER[date.weekday()] + (" · " + r["time"] if r.get("time") else "")
-    d.text((P + 40, y + 40), r["venue"], font=sub, fill=TEAL)
-    d.text((P + 40, y + 100), r["region"] + " · " + when, font=small, fill="#4A5E60")
+    cw = W - 2 * P - 80
+    d.text((P + 40, y + 40), fit(d, r["venue"], sub, cw), font=sub, fill=TEAL)
+    d.text((P + 40, y + 100), fit(d, r["region"] + " · " + when, small, cw), font=small, fill="#4A5E60")
     if r.get("note"):
-        d.text((P + 40, y + 155), r["note"], font=small, fill=ORANGE)
+        d.text((P + 40, y + 155), fit(d, r["note"], small, cw), font=small, fill=ORANGE)
     d.text((W - P, H - P), HANDLE, font=font("Inter.ttf", 34, True), fill=WHITE, anchor="rs")
     im.save(path, "JPEG", quality=92)
 
@@ -126,7 +139,7 @@ def render(r, path):
 def caption(r):
     date = dt.date.fromisoformat(r["date"])
     tarih = f"{date.day} {AYLAR[date.month - 1]} {GUNLER[date.weekday()]}"
-    lines = [f"{r['title']}", f"📍 {r['venue']}, {r['region']}", f"🗓 {tarih}" + (f" · {r['time']}" if r.get("time") else "")]
+    lines = [clean(r["title"]), f"📍 {r['venue']}, {r['region']}", f"🗓 {tarih}" + (f" · {r['time']}" if r.get("time") else "")]
     if r.get("note"):
         lines.append(r["note"])
     lines += ["", "Antalya'da bu aralar ne var? Takipte kal 👉 " + HANDLE, "",
