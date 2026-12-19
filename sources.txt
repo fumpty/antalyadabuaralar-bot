@@ -1,8 +1,20 @@
 # Etkinlik kaynakları: her satıra bir sayfa adresi. # ile başlayan satırlar atlanır.
 # Bot bu sayfalardaki schema.org etkinlik verisini okur; veri yoksa sayfadaki etkinlik linklerini açıp onlara bakar.
-# Yeni kaynak eklemek için satır eklemen yeterli (ör. bir mekânın kendi etkinlik sayfası).
+# Çalışmayan kaynak zararsızdır: logda "0 etkinlik" yazar, bot diğerleriyle devam eder.
+
+# Konserler (çalışıyor)
 https://www.songkick.com/metro-areas/32419-turkey-antalya
+
+# Antalya'ya özel bilet sayfaları (tiyatro, stand-up, gösteri) - deneniyor
+https://antalya.platinumlist.net/tr/event
+https://antalya.platinumlist.net/tr/shows
+https://www.bubilet.com.tr/antalya
+https://www.bubilet.com.tr/antalya/etiket/stand-up
+https://www.bubilet.com.tr/antalya/etiket/tiyatro
+
+# Türkiye geneli liste, Antalya olanları süzülür
 https://iticket.com.tr/en/events
+
 # Denendi, çalışmıyor:
 # https://www.bandsintown.com/c/antalya-turkey   (403, botlara kapalı)
 # https://biletino.com/tr/                       (robots.txt izin vermiyor)
