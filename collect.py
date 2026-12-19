@@ -106,7 +106,7 @@ def to_row(e, source):
     t = e.get("@type")
     t = t if isinstance(t, list) else [t]
     cat = next((TYPES[i] for i in t if i in TYPES), "")
-    title = text(e.get("name"))
+    title = clean(text(e.get("name")))
     if not cat:
         low = (title + " " + text(e.get("description"))[:200]).lower()
         cat = next((c for w, c in WORDS if w in low), "Etkinlik")
@@ -127,6 +127,10 @@ def links(page, base):
     return out[:FOLLOW_LINKS]
 
 
+def clean(t):
+    return re.sub(r"\s+@\s+.*$", "", t).strip()
+
+
 def key(r):
     return r["date"] + "|" + re.sub(r"[^a-z0-9çğıöşü]", "", r["title"].lower())
 
@@ -134,6 +138,11 @@ def key(r):
 def main(dry):
     with open(EVENTS, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
+    fixed = 0
+    for r in rows:  # eski "Sanatçı @ Mekân" başlıklarını düzelt
+        if not r.get("posted") and clean(r["title"]) != r["title"]:
+            r["title"] = clean(r["title"])
+            fixed += 1
     known = {key(r) for r in rows}
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=3)).date()
     new = []
@@ -161,14 +170,14 @@ def main(dry):
     new = sorted(new, key=lambda r: r["date"])[:MAX_NEW]
     for r in new:
         print("  +", r["date"], r["time"], r["title"], "-", r["venue"], f"({r['category']})")
-    if dry or not new:
+    if dry or not (new or fixed):
         print("Eklenecek yeni etkinlik yok." if not new else "(--dry: dosyaya yazılmadı)")
         return
     with open(EVENTS, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows([{k: r.get(k, "") for k in FIELDS} for r in rows + new])
-    print(len(new), "etkinlik events.csv'ye eklendi.")
+    print(len(new), "etkinlik events.csv'ye eklendi,", fixed, "başlık düzeltildi.")
 
 
 if __name__ == "__main__":
